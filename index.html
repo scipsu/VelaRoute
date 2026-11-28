@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VelaRoute Advisory — ระบบนัดหมายปรึกษาและตรวจสอบสถานะ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --surface: #ffffff;
+      --surface-subtle: #f3f1ec;
+      --text: #141518;
+      --text-secondary: #4e5058;
+      --muted: #767882;
+      --border: #e6e3dc;
+      --border-strong: #cfc9bd;
+      --primary: #141518;
+      --primary-text: #faf9f6;
+      --primary-hover: #27292f;
+      --accent: #8c6239;
+      --accent-soft: #f7f2ec;
+      --accent-border: #decbb6;
+      --success: #0f6848;
+      --success-bg: #eef8f4;
+      --success-border: #b6e2d1;
+      --warn: #9a5b13;
+      --warn-bg: #fdf6ec;
+      --warn-border: #f3d7b3;
+      --danger: #a62626;
+      --danger-bg: #fdf1f1;
+      --danger-border: #f4c2c2;
+      --shadow-sm: 0 1px 2px rgba(20, 21, 24, 0.04);
+      --shadow-md: 0 14px 34px -10px rgba(20, 21, 24, 0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0c0d10;
+      --surface: #14161b;
+      --surface-subtle: #1b1e24;
+      --text: #f3f2ee;
+      --text-secondary: #a8abb4;
+      --muted: #737782;
+      --border: #252831;
+      --border-strong: #373c49;
+      --primary: #f3f2ee;
+      --primary-text: #0c0d10;
+      --primary-hover: #e2e0d8;
+      --accent: #d4a373;
+      --accent-soft: rgba(212, 163, 115, 0.12);
+      --accent-border: rgba(212, 163, 115, 0.32);
+      --success: #34d399;
+      --success-bg: rgba(16, 185, 129, 0.12);
+      --success-border: rgba(16, 185, 129, 0.28);
+      --warn: #fbbf24;
+      --warn-bg: rgba(245, 158, 11, 0.12);
+      --warn-border: rgba(245, 158, 11, 0.28);
+      --danger: #f87171;
+      --danger-bg: rgba(239, 68, 68, 0.12);
+      --danger-border: rgba(239, 68, 68, 0.28);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+      --shadow-md: 0 18px 38px -10px rgba(0, 0, 0, 0.65);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'IBM Plex Sans Thai', 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.22s ease, color 0.22s ease;
+    }
+
+    /* Editorial Top Navigation */
+    .navbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand-emblem {
+      width: 36px;
+      height: 36px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: var(--primary-text);
+      display: grid;
+      place-items: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: 1.35rem;
+      letter-spacing: -0.02em;
+    }
+    .brand-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: 1.32rem;
+      letter-spacing: 0.01em;
+      line-height: 1.1;
+    }
+    .brand-tagline {
+      font-size: 0.74rem;
+      color: var(--muted);
+      display: block;
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .nav-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 16px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .nav-tab-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .theme-btn:hover { border-color: var(--border-strong); color: var(--text); }
+
+    /* Container */
+    .page-container {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 36px 24px 56px;
+      flex: 1;
+    }
+
+    /* Editorial Hero Banner */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 36px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .hero-grid { grid-template-columns: 1fr; }
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+    .hero-title {
+      font-size: 2.05rem;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+      margin-bottom: 14px;
+    }
+    .hero-title span {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 2.25rem;
+    }
+    .hero-desc {
+      color: var(--text-secondary);
+      font-size: 0.96rem;
+      margin-bottom: 26px;
+    }
+
+    /* Specialist Profiles */
+    .specialist-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .specialist-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .specialist-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+    .specialist-role {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .specialist-name {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .specialist-bio {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .assurance-list {
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+    .assurance-item { display: flex; align-items: flex-start; gap: 8px; }
+
+    /* Surface Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: var(--shadow-md);
+    }
+    @media (max-width: 600px) { .card { padding: 22px 18px; } }
+
+    /* Stepper */
+    .wizard-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+    }
+    .w-step {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      opacity: 0.45;
+      transition: opacity 0.2s ease;
+    }
+    .w-step.active, .w-step.done { opacity: 1; }
+    .w-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .w-step.active .w-num { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .w-step.done .w-num { background: var(--success); border-color: var(--success); color: #fff; }
+    .w-title { font-size: 0.84rem; font-weight: 700; }
+
+    /* Form Inputs */
+    .form-group { margin-bottom: 16px; }
+    label.field-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    input[type="text"], input[type="email"], input[type="date"], select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    /* Interactive Topic Cards */
+    .topic-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .topic-option {
+      border: 1.5px solid var(--border);
+      background: var(--surface-subtle);
+      border-radius: 10px;
+      padding: 13px 16px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      transition: all 0.16s ease;
+    }
+    .topic-option:hover { border-color: var(--border-strong); }
+    .topic-option.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .topic-name { font-weight: 700; font-size: 0.92rem; }
+    .topic-sub { font-size: 0.8rem; color: var(--text-secondary); }
+    .topic-tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    /* Live Slot Grid */
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(138px, 1fr));
+      gap: 9px;
+      margin-top: 8px;
+    }
+    .slot-pill {
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+    .slot-pill:hover { border-color: var(--accent); }
+    .slot-pill.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.16s ease;
+    }
+    .btn-primary { background: var(--primary); color: var(--primary-text); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-accent { background: var(--accent); color: #ffffff; }
+    .btn-accent:hover { opacity: 0.92; }
+    .btn-outline { background: var(--surface); border-color: var(--border-strong); color: var(--text); }
+    .btn-outline:hover { background: var(--surface-subtle); }
+    .btn-danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .wizard-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Banners & Tracking */
+    .alert-box {
+      border-radius: 10px;
+      padding: 16px 18px;
+      border: 1px solid transparent;
+      margin-bottom: 18px;
+      font-size: 0.92rem;
+    }
+    .alert-success { background: var(--success-bg); border-color: var(--success-border); color: var(--success); }
+    .alert-warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
+    .alert-danger { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger); }
+
+    .ref-code-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', monospace;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .track-stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 18px 0 22px;
+    }
+    .t-node {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .t-node.done {
+      background: var(--success-bg);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+    .t-node.active {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+    @media (max-width: 620px) { .track-stepper { grid-template-columns: 1fr 1fr; } }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      margin-bottom: 22px;
+    }
+    .spec-table td {
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .spec-table td:first-child {
+      width: 175px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .timeline {
+      border-left: 2px solid var(--border-strong);
+      margin-left: 8px;
+      padding-left: 18px;
+    }
+    .tl-row { position: relative; margin-bottom: 16px; }
+    .tl-dot {
+      position: absolute;
+      left: -24px;
+      top: 6px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid var(--surface);
+    }
+
+    /* Toast & Modal */
+    .toast-stack {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .toast-item {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 12px 16px;
+      border-radius: 10px;
+      box-shadow: var(--shadow-md);
+      font-size: 0.88rem;
+      font-weight: 500;
+      max-width: 360px;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(12, 13, 16, 0.62);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 80;
+    }
+    .modal-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 440px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 22px 16px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="toast-stack" id="toastStack"></div>
+
+  <!-- Top Navigation -->
+  <header class="navbar">
+    <div class="nav-inner">
+      <a href="#booking" class="brand" onclick="switchClientPage('booking'); return false;">
+        <div class="brand-emblem">V</div>
+        <div>
+          <div class="brand-name">VelaRoute Advisory</div>
+          <span class="brand-tagline">ระบบคัดกรองและลงนัดหมายปรึกษาผู้เชี่ยวชาญ</span>
+        </div>
+      </a>
+
+      <nav class="nav-tabs">
+        <button type="button" class="nav-tab-btn active" id="tabBookingBtn" onclick="switchClientPage('booking')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          ลงนัดหมายปรึกษา
+        </button>
+        <button type="button" class="nav-tab-btn" id="tabTrackingBtn" onclick="switchClientPage('tracking')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          ตรวจสอบสถานะ / เลื่อนนัด
+        </button>
+      </nav>
+
+      <button type="button" class="theme-btn" id="themeBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        <span id="themeLabel">โหมดสว่าง</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="page-container">
+    <!-- ========================================================= -->
+    <!-- CLIENT PAGE 1: ลงนัดหมายปรึกษา (Advisory & Booking)        -->
+    <!-- ========================================================= -->
+    <section id="client-page-booking">
+      <div class="hero-grid">
+        <!-- Left Column: Advisory Studio Presentation -->
+        <div>
+          <div class="eyebrow">Intelligent Consultation Routing</div>
+          <h1 class="hero-title">วางแผนและนัดหมายปรึกษา<br><span>Private Advisory Session</span></h1>
+          <p class="hero-desc">
+            ระบบคัดกรองความต้องการและตรวจสอบตารางเวลาว่างของทีมผู้เชี่ยวชาญแบบเรียลไทม์ เพื่อจัดสรรห้องประชุมออนไลน์ (Google Meet) หรือส่งเอกสารข้อมูลโครงการที่ตรงกับความต้องการของท่านทันที
+          </p>
+
+          <div class="specialist-stack">
+            <div class="specialist-card">
+              <div class="specialist-avatar">LA</div>
+              <div>
+                <div class="specialist-role">Lead Strategy Advisor</div>
+                <div class="specialist-name">ฝ่ายวางแผนกลยุทธ์และออกแบบระบบ</div>
+                <div class="specialist-bio">ดูแลการประเมินขอบเขตโครงการ วางโครงสร้างงบประมาณ และแผนดำเนินงานครบวงจร</div>
+              </div>
+            </div>
+            <div class="specialist-card">
+              <div class="specialist-avatar">CD</div>
+              <div>
+                <div class="specialist-role">Clinical & Technical Director</div>
+                <div class="specialist-name">ผู้อำนวยการฝ่ายปฏิบัติการเฉพาะทาง</div>
+                <div class="specialist-bio">ให้คำปรึกษาเชิงลึกและตรวจสอบมาตรฐานความพร้อมก่อนเริ่มดำเนินงานจริง</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="assurance-list">
+            <div class="assurance-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>ตรวจสอบคิวว่างจากปฏิทินจริงและส่งลิงก์ Google Meet ทันที</span>
+            </div>
+            <div class="assurance-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>เลือกวันนัดใหม่หรือยกเลิกกำหนดการได้ด้วยตนเองตลอด 24 ชม.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Multi-Step Booking Card -->
+        <div>
+          <div class="card" id="bookingWizardCard">
+            <div class="wizard-bar">
+              <div class="w-step active" id="wStep1">
+                <div class="w-num">1</div>
+                <div class="w-title">ข้อมูลผู้ติดต่อ</div>
+              </div>
+              <div class="w-step" id="wStep2">
+                <div class="w-num">2</div>
+                <div class="w-title">หัวข้อและงบประมาณ</div>
+              </div>
+              <div class="w-step" id="wStep3">
+                <div class="w-num">3</div>
+                <div class="w-title">เลือกวันและเวลา</div>
+              </div>
+            </div>
+
+            <form id="bookingForm" novalidate>
+              <!-- Step 1 -->
+              <div id="stepPanel1">
+                <div class="form-group">
+                  <label class="field-label" for="custName">ชื่อ - นามสกุล ผู้ติดต่อ</label>
+                  <input type="text" id="custName" required placeholder="ระบุชื่อและนามสกุลจริง" />
+                </div>
+                <div class="form-group">
+                  <label class="field-label" for="custEmail">อีเมล (สำหรับรับคำเชิญปฏิทินและลิงก์ประชุม)</label>
+                  <input type="email" id="custEmail" required placeholder="name@organization.com" />
+                </div>
+                <div class="form-group">
+                  <label class="field-label" for="custPhone">เบอร์โทรศัพท์ติดต่อ / LINE ID</label>
+                  <input type="text" id="custPhone" required placeholder="08X-XXX-XXXX" />
+                </div>
+
+                <div class="wizard-actions">
+                  <span style="font-size:0.8rem; color:var(--muted);">ขั้นตอนที่ 1 / 3</span>
+                  <button type="button" class="btn btn-primary" onclick="goStep(2)">ถัดไป: เลือกหัวข้อบริการ</button>
+                </div>
+              </div>
+
+              <!-- Step 2 -->
+              <div id="stepPanel2" class="hidden">
+                <div class="form-group">
+                  <label class="field-label">หัวข้อบริการที่ต้องการปรึกษา</label>
+                  <div class="topic-grid" id="topicSelector">
+                    <div class="topic-option selected" data-value="consultation" data-label="นัดปรึกษาผู้เชี่ยวชาญเฉพาะทาง">
+                      <div>
+                        <div class="topic-name">นัดปรึกษาผู้เชี่ยวชาญเฉพาะทาง</div>
+                        <div class="topic-sub">วิเคราะห์โจทย์เชิงลึกและรับคำแนะนำแนวทางปฏิบัติ</div>
+                      </div>
+                      <span class="topic-tag">45 นาที</span>
+                    </div>
+                    <div class="topic-option" data-value="full_package" data-label="ขอใบเสนอราคาและวางระบบครบวงจร">
+                      <div>
+                        <div class="topic-name">ขอใบเสนอราคาและวางระบบครบวงจร</div>
+                        <div class="topic-sub">ประเมินขอบเขตงานและจัดทำข้อเสนอโครงการ</div>
+                      </div>
+                      <span class="topic-tag">Project</span>
+                    </div>
+                    <div class="topic-option" data-value="general_info" data-label="ขอรับโบรชัวร์และเรทราคาเบื้องต้น">
+                      <div>
+                        <div class="topic-name">ขอรับโบรชัวร์และเรทราคาเบื้องต้น</div>
+                        <div class="topic-sub">รับเอกสารรายละเอียดแพ็กเกจทางอีเมลเพื่อศึกษาก่อน</div>
+                      </div>
+                      <span class="topic-tag">Brochure</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="grid-2">
+                  <div class="form-group">
+                    <label class="field-label" for="custBudget">งบประมาณโดยประมาณ</label>
+                    <select id="custBudget">
+                      <option value="10000">ต่ำกว่า 15,000 บาท</option>
+                      <option value="20000">15,000 - 29,999 บาท</option>
+                      <option value="40000" selected>30,000 - 50,000 บาท</option>
+                      <option value="80000">มากกว่า 50,000 บาท</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="field-label" for="custUrgency">ความเร่งด่วนในการเริ่มงาน</label>
+                    <select id="custUrgency">
+                      <option value="immediate">เร่งด่วน (ภายใน 7 วัน)</option>
+                      <option value="within_month">ภายใน 1 เดือน</option>
+                      <option value="exploring">อยู่ในช่วงศึกษาข้อมูล</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="wizard-actions">
+                  <button type="button" class="btn btn-outline" onclick="goStep(1)">ย้อนกลับ</button>
+                  <button type="button" class="btn btn-primary" onclick="goStep(3)">ถัดไป: เลือกวันและเวลา</button>
+                </div>
+              </div>
+
+              <!-- Step 3 -->
+              <div id="stepPanel3" class="hidden">
+                <div class="form-group">
+                  <label class="field-label" for="custDate">วันที่สะดวกนัดหมาย (วันจันทร์ - ศุกร์)</label>
+                  <input type="date" id="custDate" required />
+                </div>
+
+                <div class="form-group">
+                  <label class="field-label">เลือกรอบเวลาที่ยังว่างในวันที่เลือก</label>
+                  <div id="bookingSlotGrid" class="slot-grid"></div>
+                  <p id="bookingSlotHint" style="font-size:0.82rem; color:var(--muted); margin-top:8px;"></p>
+                </div>
+
+                <div class="wizard-actions">
+                  <button type="button" class="btn btn-outline" onclick="goStep(2)">ย้อนกลับ</button>
+                  <button type="submit" class="btn btn-accent" id="submitBookingBtn">ยืนยันการลงนัดหมาย</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <!-- Receipt Card -->
+          <div class="card hidden" id="receiptCard">
+            <div id="receiptBanner" class="alert-box alert-success"></div>
+            <div style="margin-bottom:18px;">
+              <span style="font-size:0.8rem; color:var(--muted); display:block; margin-bottom:5px;">รหัสอ้างอิงรายการของท่าน (คลิกเพื่อคัดลอก)</span>
+              <button type="button" class="ref-code-btn" onclick="copyRefCode()">
+                <span id="receiptRefText">VR-000000</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              </button>
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:20px;">
+              <a id="receiptMeetLink" href="#" target="_blank" class="btn btn-accent hidden">เข้าร่วมประชุม Google Meet</a>
+              <button type="button" class="btn btn-primary" onclick="openTrackingFromReceipt()">ตรวจสอบสถานะ / เลื่อนนัด</button>
+            </div>
+
+            <div style="border-top:1px solid var(--border); padding-top:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <span style="font-size:0.82rem; color:var(--muted);">ระบบได้ส่งรายละเอียดและลิงก์ติดตามผลเข้าอีเมลของท่านแล้ว</span>
+              <button type="button" class="btn btn-outline" onclick="resetBookingForm()">ลงทะเบียนรายการใหม่</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- CLIENT PAGE 2: ตรวจสอบสถานะและจัดการนัดหมาย (Tracking)     -->
+    <!-- ========================================================= -->
+    <section id="client-page-tracking" class="hidden">
+      <div style="max-width:780px; margin:0 auto;">
+        <div style="margin-bottom:24px;">
+          <div class="eyebrow">Appointment & Status Portal</div>
+          <h1 style="font-size:1.65rem; font-weight:700; margin-bottom:4px;">ตรวจสอบสถานะและจัดการกำหนดการนัดหมาย</h1>
+          <p style="color:var(--text-secondary); font-size:0.94rem;">
+            ระบุรหัสอ้างอิงและอีเมลที่ใช้ลงทะเบียน เพื่อตรวจสอบผลยืนยัน ลิงก์ Google Meet เลือกวันนัดหมายใหม่ หรือยกเลิกนัดหมาย
+          </p>
+        </div>
+
+        <div class="card" style="margin-bottom:24px;">
+          <form id="trackingSearchForm">
+            <div class="grid-2">
+              <div class="form-group">
+                <label class="field-label" for="trackIdInput">รหัสอ้างอิง (Lead ID)</label>
+                <input type="text" id="trackIdInput" required placeholder="เช่น VR-482910" />
+              </div>
+              <div class="form-group">
+                <label class="field-label" for="trackEmailInput">อีเมลที่ใช้ลงทะเบียน</label>
+                <input type="email" id="trackEmailInput" required placeholder="name@organization.com" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary" id="trackSearchBtn">ตรวจสอบสถานะรายการ</button>
+          </form>
+        </div>
+
+        <div class="card hidden" id="trackingDetailCard">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+            <div>
+              <span style="font-size:0.8rem; color:var(--muted);">ข้อมูลรายการอ้างอิง</span>
+              <h2 id="trackTitle" style="font-size:1.3rem; font-weight:700;">-</h2>
+            </div>
+            <span id="trackStatusBadge" class="alert-box" style="margin:0; padding:6px 14px; font-weight:700; font-size:0.84rem;">-</span>
+          </div>
+
+          <div class="track-stepper">
+            <div class="t-node done">1. รับข้อมูลเข้าระบบ</div>
+            <div class="t-node" id="tNode2">2. คัดกรองและตรวจสอบ</div>
+            <div class="t-node" id="tNode3">3. ยืนยันคิว / ส่งเอกสาร</div>
+            <div class="t-node" id="tNode4">4. เสร็จสิ้นการดำเนินการ</div>
+          </div>
+
+          <div id="trackNoteBox" class="alert-box alert-warn"></div>
+
+          <table class="spec-table">
+            <tbody>
+              <tr><td>หัวข้อบริการ</td><td id="specTopic">-</td></tr>
+              <tr><td>วันที่ร้องขอไว้</td><td id="specPrefDate">-</td></tr>
+              <tr><td>วันเวลานัดที่ยืนยัน</td><td id="specEventTime" style="font-weight:700;">-</td></tr>
+              <tr><td>ลิงก์ห้องประชุมออนไลน์</td><td id="specMeetLink">-</td></tr>
+              <tr><td>ช่องทางติดต่อ</td><td id="specContact">-</td></tr>
+            </tbody>
+          </table>
+
+          <!-- Reschedule / Cancel Box -->
+          <div id="reschedulePanel" style="background:var(--surface-subtle); border:1px solid var(--border); border-radius:12px; padding:20px; margin-bottom:24px;">
+            <h3 style="font-size:1.02rem; font-weight:700; margin-bottom:4px;">เลือกวันนัดหมายใหม่ / ยกเลิกกำหนดการ</h3>
+            <p style="font-size:0.85rem; color:var(--text-secondary); margin-bottom:14px;">
+              กรณีวันที่เลือกไว้ก่อนหน้าคิวเต็ม หรือท่านต้องการเลื่อนกำหนดการ สามารถเลือกวันและรอบเวลาว่างใหม่ด้านล่างได้ทันที
+            </p>
+
+            <div class="form-group">
+              <label class="field-label" for="reschedDateInput">เลือกวันที่นัดหมายใหม่</label>
+              <input type="date" id="reschedDateInput" />
+            </div>
+
+            <div class="form-group">
+              <label class="field-label">เลือกรอบเวลาว่างในวันที่ใหม่</label>
+              <div id="reschedSlotGrid" class="slot-grid"></div>
+              <p id="reschedSlotHint" style="font-size:0.82rem; color:var(--muted); margin-top:6px;"></p>
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:16px;">
+              <button type="button" class="btn btn-accent" id="confirmReschedBtn">ยืนยันเปลี่ยนวันนัดหมาย</button>
+              <button type="button" class="btn btn-danger" id="openCancelModalBtn">ยกเลิกนัดหมายนี้</button>
+            </div>
+          </div>
+
+          <!-- Timeline -->
+          <div>
+            <h3 style="font-size:1rem; font-weight:700; margin-bottom:14px;">ประวัติการดำเนินการและการแจ้งเตือนทางอีเมล</h3>
+            <div class="timeline" id="trackTimeline"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Cancel Confirmation Modal -->
+  <div id="cancelModal" class="modal-backdrop hidden">
+    <div class="modal-panel">
+      <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:6px;">ยืนยันการยกเลิกนัดหมาย</h3>
+      <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:14px;">
+        ระบบจะลบกำหนดการออกจากปฏิทินและส่งอีเมลยืนยันการยกเลิกให้ท่านและทีมงานทันที
+      </p>
+      <div class="form-group">
+        <label class="field-label" for="cancelReasonInput">ระบุเหตุผลการยกเลิก (ไม่บังคับ)</label>
+        <input type="text" id="cancelReasonInput" placeholder="เช่น ติดภารกิจเร่งด่วน" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:10px;">
+        <button type="button" class="btn btn-outline" onclick="closeCancelModal()">ปิดหน้าต่าง</button>
+        <button type="button" class="btn btn-danger" id="confirmCancelBtn">ยืนยันยกเลิกนัดหมาย</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    &copy; 2026 Natchanon. All Rights Reserved.
+  </footer>
+
+  <script>
+    const WEBHOOK_URL = 'YOUR_GOOGLE_APPS_SCRIPT_WEBHOOK_URL';
+
+    let selectedTopic = 'consultation';
+    let selectedTopicLabel = 'นัดปรึกษาผู้เชี่ยวชาญเฉพาะทาง';
+    let selectedBookingSlot = 'ANY';
+    let selectedReschedSlot = 'ANY';
+    let trackedLead = null;
+
+    // --- Theme ---
+    const themes = ['light', 'dark', 'system'];
+    const themeLabels = { light: 'โหมดสว่าง', dark: 'โหมดมืด', system: 'ตามระบบ' };
+    let themePref = localStorage.getItem('vr_client_theme') || 'light';
+
+    function applyTheme(pref) {
+      themePref = pref;
+      localStorage.setItem('vr_client_theme', pref);
+      document.getElementById('themeLabel').textContent = themeLabels[pref];
+      if (pref === 'system') {
+        const isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+      } else {
+        document.documentElement.setAttribute('data-theme', pref);
+      }
+    }
+    applyTheme(themePref);
+    document.getElementById('themeBtn').addEventListener('click', () => {
+      applyTheme(themes[(themes.indexOf(themePref) + 1) % themes.length]);
+    });
+
+    function showToast(msg) {
+      const stack = document.getElementById('toastStack');
+      const item = document.createElement('div');
+      item.className = 'toast-item';
+      item.textContent = msg;
+      stack.appendChild(item);
+      setTimeout(() => { item.remove(); }, 3800);
+    }
+
+    function switchClientPage(page) {
+      document.getElementById('client-page-booking').classList.toggle('hidden', page !== 'booking');
+      document.getElementById('client-page-tracking').classList.toggle('hidden', page !== 'tracking');
+      document.getElementById('tabBookingBtn').classList.toggle('active', page === 'booking');
+      document.getElementById('tabTrackingBtn').classList.toggle('active', page === 'tracking');
+    }
+
+    // Default dates
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const tomorrowStr = tomorrow.toISOString().split('T')[0];
+    document.getElementById('custDate').value = tomorrowStr;
+    document.getElementById('reschedDateInput').value = tomorrowStr;
+
+    // Topic Selector
+    document.querySelectorAll('#topicSelector .topic-option').forEach(opt => {
+      opt.addEventListener('click', () => {
+        document.querySelectorAll('#topicSelector .topic-option').forEach(el => el.classList.remove('selected'));
+        opt.classList.add('selected');
+        selectedTopic = opt.dataset.value;
+        selectedTopicLabel = opt.dataset.label;
+      });
+    });
+
+    // Multi-step Wizard
+    function goStep(step) {
+      if (step === 2) {
+        const name = document.getElementById('custName').value.trim();
+        const email = document.getElementById('custEmail').value.trim();
+        const phone = document.getElementById('custPhone').value.trim();
+        if (!name || !email || !phone) {
+          showToast('กรุณากรอกชื่อ อีเมล และเบอร์โทรศัพท์ให้ครบถ้วน');
+          return;
+        }
+      }
+      if (step === 3) {
+        fetchSlotsForDate(document.getElementById('custDate').value, 'bookingSlotGrid', 'bookingSlotHint', (v) => {
+          selectedBookingSlot = v;
+        });
+      }
+      [1, 2, 3].forEach(s => {
+        document.getElementById('stepPanel' + s).classList.toggle('hidden', s !== step);
+        const ind = document.getElementById('wStep' + s);
+        ind.classList.remove('active', 'done');
+        if (s < step) ind.classList.add('done');
+        if (s === step) ind.classList.add('active');
+      });
+    }
+
+    async function callWebhook(payload) {
+      const res = await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    document.getElementById('custDate').addEventListener('change', (e) => {
+      fetchSlotsForDate(e.target.value, 'bookingSlotGrid', 'bookingSlotHint', (v) => { selectedBookingSlot = v; });
+    });
+    document.getElementById('reschedDateInput').addEventListener('change', (e) => {
+      fetchSlotsForDate(e.target.value, 'reschedSlotGrid', 'reschedSlotHint', (v) => { selectedReschedSlot = v; });
+    });
+
+    async function fetchSlotsForDate(dateVal, gridId, hintId, onSelect) {
+      const grid = document.getElementById(gridId);
+      const hint = document.getElementById(hintId);
+      grid.innerHTML = '';
+      hint.textContent = 'กำลังตรวจสอบช่วงเวลาว่างจากปฏิทิน...';
+      onSelect('ANY');
+
+      if (!dateVal) return;
+      try {
+        const res = await callWebhook({ action: 'check_date_slots', date: dateVal });
+        if (res.isWeekend) {
+          hint.textContent = 'วันที่เลือกตรงกับวันเสาร์-อาทิตย์ (ปิดทำการ) กรุณาเลือกวันจันทร์ - ศุกร์';
+          return;
+        }
+        if (!res.slots || res.slots.length === 0) {
+          hint.textContent = 'คิวในวันที่เลือกเต็มทั้งหมดแล้ว ท่านสามารถส่งข้อมูลเพื่อรับการติดต่อกลับหรือเลือกวันอื่น';
+          return;
+        }
+        hint.textContent = `พบช่วงเวลาว่างจำนวน ${res.slots.length} รอบ คลิกเลือกรอบเวลาที่ต้องการ:`;
+
+        const autoPill = document.createElement('button');
+        autoPill.type = 'button';
+        autoPill.className = 'slot-pill selected';
+        autoPill.textContent = 'เวลาว่างอัตโนมัติ';
+        autoPill.onclick = () => {
+          grid.querySelectorAll('.slot-pill').forEach(p => p.classList.remove('selected'));
+          autoPill.classList.add('selected');
+          onSelect('ANY');
+        };
+        grid.appendChild(autoPill);
+
+        res.slots.forEach(s => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'slot-pill';
+          btn.textContent = s.label;
+          btn.onclick = () => {
+            grid.querySelectorAll('.slot-pill').forEach(p => p.classList.remove('selected'));
+            btn.classList.add('selected');
+            onSelect(s.value);
+          };
+          grid.appendChild(btn);
+        });
+      } catch (err) {
+        hint.textContent = 'ไม่สามารถดึงข้อมูลตารางว่างได้ในขณะนี้';
+      }
+    }
+
+    // Submit Booking
+    document.getElementById('bookingForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('submitBookingBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึกและตรวจสอบคิว...';
+
+      const emailVal = document.getElementById('custEmail').value.trim();
+      const payload = {
+        action: 'submit_lead',
+        data: {
+          name: document.getElementById('custName').value.trim(),
+          email: emailVal,
+          phone: document.getElementById('custPhone').value.trim(),
+          topic: selectedTopic,
+          topicLabel: selectedTopicLabel,
+          budget: document.getElementById('custBudget').value,
+          urgency: document.getElementById('custUrgency').value,
+          urgencyLabel: document.getElementById('custUrgency').options[document.getElementById('custUrgency').selectedIndex].text,
+          preferredDate: document.getElementById('custDate').value,
+          preferredTimeSlot: selectedBookingSlot
+        }
+      };
+
+      try {
+        const res = await callWebhook(payload);
+        if (!res.success) {
+          showToast(res.message || 'เกิดข้อผิดพลาดในการส่งข้อมูล');
+          return;
+        }
+
+        document.getElementById('bookingWizardCard').classList.add('hidden');
+        const receiptCard = document.getElementById('receiptCard');
+        const banner = document.getElementById('receiptBanner');
+        const meetBtn = document.getElementById('receiptMeetLink');
+        receiptCard.classList.remove('hidden');
+
+        document.getElementById('receiptRefText').textContent = res.leadId;
+        document.getElementById('trackIdInput').value = res.leadId;
+        document.getElementById('trackEmailInput').value = emailVal;
+        meetBtn.classList.add('hidden');
+
+        if (res.mode === 'AUTO' && res.segment === 'HOT') {
+          if (res.booking && res.booking.success) {
+            banner.className = 'alert-box alert-success';
+            banner.innerHTML = `<strong>ยืนยันนัดหมายออนไลน์สำเร็จ</strong><br>กำหนดการประชุม: ${res.booking.eventTime}`;
+            meetBtn.href = res.booking.meetLink;
+            meetBtn.classList.remove('hidden');
+          } else {
+            banner.className = 'alert-box alert-warn';
+            banner.innerHTML = `<strong>บันทึกข้อมูลเรียบร้อย แต่คิวในวันที่เลือกเต็ม</strong><br>${res.booking.message}`;
+          }
+        } else if (res.mode === 'AUTO' && res.segment === 'WARM') {
+          banner.className = 'alert-box alert-success';
+          banner.innerHTML = `<strong>จัดส่งเอกสารโบรชัวร์และอัตราค่าบริการเรียบร้อยแล้ว</strong><br>กรุณาตรวจสอบกล่องจดหมายของอีเมล ${emailVal}`;
+        } else {
+          banner.className = 'alert-box alert-success';
+          banner.innerHTML = `<strong>บันทึกข้อมูลเรียบร้อยแล้ว (รอเจ้าหน้าที่ตรวจสอบ)</strong><br>${res.message}`;
+        }
+        showToast('บันทึกข้อมูลเข้าสู่ระบบสำเร็จ');
+      } catch (err) {
+        showToast('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ยืนยันการลงนัดหมาย';
+      }
+    });
+
+    function copyRefCode() {
+      const code = document.getElementById('receiptRefText').textContent;
+      navigator.clipboard.writeText(code);
+      showToast(`คัดลอกรหัสอ้างอิง ${code} เรียบร้อยแล้ว`);
+    }
+
+    function openTrackingFromReceipt() {
+      switchClientPage('tracking');
+      document.getElementById('trackingSearchForm').dispatchEvent(new Event('submit'));
+    }
+
+    function resetBookingForm() {
+      document.getElementById('bookingForm').reset();
+      document.getElementById('custDate').value = tomorrowStr;
+      document.getElementById('receiptCard').classList.add('hidden');
+      document.getElementById('bookingWizardCard').classList.remove('hidden');
+      goStep(1);
+    }
+
+    // Tracking Search
+    document.getElementById('trackingSearchForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('trackSearchBtn');
+      const leadId = document.getElementById('trackIdInput').value.trim();
+      const email = document.getElementById('trackEmailInput').value.trim();
+
+      btn.disabled = true;
+      btn.textContent = 'กำลังดึงข้อมูลสถานะ...';
+
+      try {
+        const res = await callWebhook({ action: 'check_status', leadId, email });
+        if (!res.success) {
+          document.getElementById('trackingDetailCard').classList.add('hidden');
+          showToast(res.message);
+          return;
+        }
+
+        trackedLead = res.lead;
+        renderTrackingDetail(res.lead, res.logs);
+        document.getElementById('trackingDetailCard').classList.remove('hidden');
+        fetchSlotsForDate(document.getElementById('reschedDateInput').value, 'reschedSlotGrid', 'reschedSlotHint', (v) => {
+          selectedReschedSlot = v;
+        });
+      } catch (err) {
+        showToast('ไม่สามารถเชื่อมต่อระบบตรวจสอบสถานะได้');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ตรวจสอบสถานะรายการ';
+      }
+    });
+
+    function renderTrackingDetail(lead, logs) {
+      const map = {
+        'BOOKED': { label: 'ยืนยันนัดหมายแล้ว', cls: 'alert-success', stage: 3 },
+        'NO_SLOT_AVAILABLE': { label: 'วันที่เลือกคิวเต็ม - กรุณาเลือกวันใหม่', cls: 'alert-warn', stage: 2 },
+        'PENDING_REVIEW': { label: 'รอเจ้าหน้าที่ตรวจสอบและยืนยัน', cls: 'alert-warn', stage: 2 },
+        'RESCHEDULE_REQUESTED': { label: 'ส่งคำขอเลื่อนนัดแล้ว - รอยืนยัน', cls: 'alert-warn', stage: 2 },
+        'BROCHURE_SENT': { label: 'จัดส่งโบรชัวร์ทางอีเมลแล้ว', cls: 'alert-success', stage: 3 },
+        'FOLLOWED_UP': { label: 'ส่งอีเมลติดตามผลเรียบร้อยแล้ว', cls: 'alert-success', stage: 3 },
+        'CONTACTED': { label: 'เจ้าหน้าที่ติดต่อกลับแจ้งรายละเอียดแล้ว', cls: 'alert-success', stage: 3 },
+        'CANCELLED': { label: 'ยกเลิกนัดหมายแล้ว', cls: 'alert-danger', stage: 4 },
+        'CLOSED': { label: 'ปิดเคสเรียบร้อยแล้ว', cls: 'alert-success', stage: 4 }
+      };
+
+      const info = map[lead.Status] || { label: lead.Status, cls: 'alert-warn', stage: 2 };
+      const badge = document.getElementById('trackStatusBadge');
+      badge.textContent = info.label;
+      badge.className = 'alert-box ' + info.cls;
+
+      document.getElementById('trackTitle').textContent = `${lead.LeadID} — คุณ ${lead.Name}`;
+      document.getElementById('trackNoteBox').textContent = lead.LastNote || 'อยู่ระหว่างดำเนินการ';
+
+      [2, 3, 4].forEach(n => {
+        const el = document.getElementById('tNode' + n);
+        el.classList.remove('done', 'active');
+        if (n < info.stage) el.classList.add('done');
+        if (n === info.stage) el.classList.add(lead.Status === 'CANCELLED' ? 'active' : 'done');
+      });
+
+      document.getElementById('specTopic').textContent = lead.Topic;
+      document.getElementById('specPrefDate').textContent = lead.PreferredDate;
+      document.getElementById('specEventTime').textContent = lead.EventTime || 'ยังไม่มีกำหนดการที่ยืนยัน';
+      document.getElementById('specContact').textContent = `${lead.Email} (${lead.Phone})`;
+      document.getElementById('specMeetLink').innerHTML = lead.MeetLink
+        ? `<a href="${lead.MeetLink}" target="_blank" style="color:var(--accent); font-weight:700;">เข้าร่วมประชุม Google Meet</a>`
+        : '-';
+
+      document.getElementById('reschedulePanel').classList.toggle('hidden', ['CANCELLED', 'CLOSED'].includes(lead.Status));
+
+      const tl = document.getElementById('trackTimeline');
+      tl.innerHTML = (logs && logs.length > 0) ? logs.map(item => `
+        <div class="tl-row">
+          <div class="tl-dot"></div>
+          <div style="font-size:0.78rem; color:var(--muted);">${item.timestamp} &bull; โดย ${item.actor}</div>
+          <div style="font-weight:700; font-size:0.9rem;">${item.title}</div>
+          <div style="font-size:0.85rem; color:var(--text-secondary);">${item.detail}</div>
+        </div>
+      `).join('') : '<div style="font-size:0.86rem; color:var(--muted);">ยังไม่มีประวัติเพิ่มเติม</div>';
+    }
+
+    document.getElementById('confirmReschedBtn').addEventListener('click', async () => {
+      if (!trackedLead) return;
+      const btn = document.getElementById('confirmReschedBtn');
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึกกำหนดการใหม่...';
+      try {
+        const res = await callWebhook({
+          action: 'reschedule_lead',
+          leadId: trackedLead.LeadID,
+          email: trackedLead.Email,
+          newDate: document.getElementById('reschedDateInput').value,
+          newTimeSlot: selectedReschedSlot
+        });
+        showToast(res.message);
+        if (res.success) {
+          document.getElementById('trackingSearchForm').dispatchEvent(new Event('submit'));
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'ยืนยันเปลี่ยนวันนัดหมาย';
+      }
+    });
+
+    document.getElementById('openCancelModalBtn').addEventListener('click', () => {
+      document.getElementById('cancelReasonInput').value = '';
+      document.getElementById('cancelModal').classList.remove('hidden');
+    });
+    function closeCancelModal() {
+      document.getElementById('cancelModal').classList.add('hidden');
+    }
+    document.getElementById('confirmCancelBtn').addEventListener('click', async () => {
+      if (!trackedLead) return;
+      const btn = document.getElementById('confirmCancelBtn');
+      btn.disabled = true;
+      try {
+        const res = await callWebhook({
+          action: 'cancel_lead',
+          leadId: trackedLead.LeadID,
+          email: trackedLead.Email,
+          reason: document.getElementById('cancelReasonInput').value.trim()
+        });
+        closeCancelModal();
+        showToast(res.message);
+        document.getElementById('trackingSearchForm').dispatchEvent(new Event('submit'));
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Auto-open tracking tab if URL contains ?tab=tracking&id=...&email=...
+    window.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('tab') === 'tracking') {
+        switchClientPage('tracking');
+        if (params.get('id')) document.getElementById('trackIdInput').value = params.get('id');
+        if (params.get('email')) document.getElementById('trackEmailInput').value = params.get('email');
+        if (params.get('id') && params.get('email')) {
+          document.getElementById('trackingSearchForm').dispatchEvent(new Event('submit'));
+        }
+      }
+    });
+  </script>
+</body>
+</html>
